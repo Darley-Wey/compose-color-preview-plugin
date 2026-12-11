@@ -6,7 +6,8 @@ This plugin draws colors in the editor gutter and the code completion popup. You
 
 It works with the `androidx.compose.ui.graphics.Color` from
 [Jetpack Compose](https://developer.android.com/develop/ui/compose) or
-[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform)
+[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform) and 
+`com.tencent.kuikly.compose.ui.graphics.Color` from [Kuikly Compose](https://kuikly.tds.qq.com/Compose/overview.html)
 
 ## Features
 

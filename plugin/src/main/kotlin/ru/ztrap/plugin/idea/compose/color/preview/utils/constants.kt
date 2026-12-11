@@ -1,13 +1,16 @@
 package ru.ztrap.plugin.idea.compose.color.preview.utils
 
-private const val COMPOSE_COLOR_PACKAGE = "androidx.compose.ui.graphics"
-internal const val COMPOSE_COLOR_FQ_NAME_CTOR = "$COMPOSE_COLOR_PACKAGE.Color"
-internal const val COMPOSE_COLOR_FQ_NAME_COPY = "$COMPOSE_COLOR_FQ_NAME_CTOR.copy"
-internal const val COMPOSE_COLOR_FQ_NAME_CONVERT = "$COMPOSE_COLOR_FQ_NAME_CTOR.convert"
-internal const val COMPOSE_COLOR_FQ_NAME_HSV = "$COMPOSE_COLOR_FQ_NAME_CTOR.Companion.hsv"
-internal const val COMPOSE_COLOR_FQ_NAME_HSL = "$COMPOSE_COLOR_FQ_NAME_CTOR.Companion.hsl"
-internal const val COMPOSE_COLOR_FQ_NAME_LERP = "$COMPOSE_COLOR_PACKAGE.lerp"
-internal const val COMPOSE_COLOR_FQ_NAME_COMPOSITE_OVER = "$COMPOSE_COLOR_PACKAGE.compositeOver"
+internal val COMPOSE_COLOR_PACKAGES = arrayOf(
+    "androidx.compose.ui.graphics",
+    "com.tencent.kuikly.compose.ui.graphics",
+)
+internal const val COMPOSE_COLOR_NAME_CTOR = "Color"
+internal const val COMPOSE_COLOR_NAME_COPY = "$COMPOSE_COLOR_NAME_CTOR.copy"
+internal const val COMPOSE_COLOR_NAME_CONVERT = "$COMPOSE_COLOR_NAME_CTOR.convert"
+internal const val COMPOSE_COLOR_NAME_HSV = "$COMPOSE_COLOR_NAME_CTOR.Companion.hsv"
+internal const val COMPOSE_COLOR_NAME_HSL = "$COMPOSE_COLOR_NAME_CTOR.Companion.hsl"
+internal const val COMPOSE_COLOR_NAME_LERP = "lerp"
+internal const val COMPOSE_COLOR_NAME_COMPOSITE_OVER = "compositeOver"
 
 internal const val MAX_COMPONENT_FLOAT = 1f
 internal const val MAX_COMPONENT_HEX = 0xFF
@@ -83,14 +86,14 @@ internal val HSV_NAMES = arrayOf(
 )
 
 internal val COMPOSE_COLOR_CREATOR_FUNCTIONS = arrayOf(
-    COMPOSE_COLOR_FQ_NAME_CTOR,
-    COMPOSE_COLOR_FQ_NAME_HSL,
-    COMPOSE_COLOR_FQ_NAME_HSV,
+    COMPOSE_COLOR_NAME_CTOR,
+    COMPOSE_COLOR_NAME_HSL,
+    COMPOSE_COLOR_NAME_HSV,
 )
 
 internal val COMPOSE_COLOR_MODIFIER_FUNCTIONS = arrayOf(
-    COMPOSE_COLOR_FQ_NAME_COMPOSITE_OVER,
-    COMPOSE_COLOR_FQ_NAME_LERP,
-    COMPOSE_COLOR_FQ_NAME_CONVERT,
-    COMPOSE_COLOR_FQ_NAME_COPY,
+    COMPOSE_COLOR_NAME_COMPOSITE_OVER,
+    COMPOSE_COLOR_NAME_LERP,
+    COMPOSE_COLOR_NAME_CONVERT,
+    COMPOSE_COLOR_NAME_COPY,
 )

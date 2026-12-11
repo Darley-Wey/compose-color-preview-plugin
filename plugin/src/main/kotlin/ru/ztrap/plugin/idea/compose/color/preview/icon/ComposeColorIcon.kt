@@ -2,12 +2,10 @@ package ru.ztrap.plugin.idea.compose.color.preview.icon
 
 import com.intellij.ui.JBColor
 import com.intellij.ui.paint.RectanglePainter
-import com.intellij.ui.scale.JBUIScale
 import com.intellij.ui.scale.JBUIScale.scale
 import com.intellij.util.ui.GraphicsUtil
 import com.intellij.util.ui.ImageUtil
 import com.intellij.util.ui.JBCachingScalableIcon
-import com.jetbrains.rd.swing.fillRect
 import java.awt.Color
 import java.awt.Component
 import java.awt.Graphics
@@ -32,10 +30,6 @@ internal class ComposeColorIcon : JBCachingScalableIcon<ComposeColorIcon> {
         this.colors = icon.colors
     }
 
-    init {
-        JBUIScale.addUserScaleChangeListener { clearCachedScaledValue() }
-    }
-
     companion object {
         private val CHESS: TexturePaint
 
@@ -57,7 +51,8 @@ internal class ComposeColorIcon : JBCachingScalableIcon<ComposeColorIcon> {
                 repeat(squaresBySide) { row ->
                     repeat(squaresBySide) { column ->
                         rectangle.setLocation(column * squareSize, row * squareSize)
-                        it.fillRect(rectangle, currentColor)
+                        it.color = currentColor
+                        it.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height)
                         switchColor()
                     }
                     switchColor()
@@ -73,7 +68,7 @@ internal class ComposeColorIcon : JBCachingScalableIcon<ComposeColorIcon> {
     override fun getIconHeight(): Int = size
     override fun copy(): ComposeColorIcon = ComposeColorIcon(this).also { it.updateContextFrom(this) }
 
-    override fun paintIcon(component: Component, g: Graphics, x: Int, y: Int) {
+    override fun paintIcon(component: Component?, g: Graphics, x: Int, y: Int) {
         val graphics = g.create() as Graphics2D
         val config = GraphicsUtil.setupAAPainting(graphics)
 
@@ -100,9 +95,9 @@ internal class ComposeColorIcon : JBCachingScalableIcon<ComposeColorIcon> {
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            graphics.dispose()
         } finally {
             config.restore()
+            graphics.dispose()
         }
     }
 

@@ -26,16 +26,21 @@ version = "${deps.versions.plugin.get()}-${deps.versions.idea.code.min.get()}$su
 
 dependencies {
     intellijPlatform {
-        val versionName = if (eap) {
-            buildString {
-                append(deps.versions.idea.code.min.get())
-                append("-EAP-SNAPSHOT")
-            }
+        val localIdePath = providers.gradleProperty("localIdePath").orNull
+        if (localIdePath != null) {
+            local(localIdePath)
         } else {
-            deps.versions.idea.name.get()
-        }
-        intellijIdea(versionName) {
-            useInstaller = !eap
+            val versionName = if (eap) {
+                buildString {
+                    append(deps.versions.idea.code.min.get())
+                    append("-EAP-SNAPSHOT")
+                }
+            } else {
+                deps.versions.idea.name.get()
+            }
+            intellijIdea(versionName) {
+                useInstaller = !eap
+            }
         }
         bundledPlugin("com.intellij.java")
         bundledPlugin("org.jetbrains.kotlin")

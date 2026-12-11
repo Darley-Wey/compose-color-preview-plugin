@@ -50,11 +50,11 @@ internal fun LeafPsiElement.isInFileHeader(): Boolean {
 }
 
 internal fun KtCallExpression.isComposeColorFun(): Boolean {
-    return getGetComposeColorFqName()?.let { it in COMPOSE_COLOR_CREATOR_FUNCTIONS } ?: false
+    return getComposeColorName()?.let { it in COMPOSE_COLOR_CREATOR_FUNCTIONS } ?: false
 }
 
 internal fun KtCallExpression.isComposeColorModifierFun(): Boolean {
-    return getGetComposeColorFqName()?.let { it in COMPOSE_COLOR_MODIFIER_FUNCTIONS } ?: false
+    return getComposeColorName()?.let { it in COMPOSE_COLOR_MODIFIER_FUNCTIONS } ?: false
 }
 
 internal fun List<KtValueArgument>.find(argNames: Array<String>): List<KtValueArgument?> {
@@ -74,7 +74,7 @@ internal fun ColorsValueArgumentsPack.replace(pack: ColorsExpressionsPack) {
 internal fun KtCallExpression.createColorFunction(): ColorFunction? {
     val arguments = valueArguments
     if (arguments.isEmpty() || arguments.getValidCount() != arguments.size) return null
-    val fqName = getGetComposeColorFqName()
+    val colorFuncName = getComposeColorName() ?: return null
 
     val firstArgument = arguments.first()
     if (arguments.size == 1) {
@@ -82,40 +82,40 @@ internal fun KtCallExpression.createColorFunction(): ColorFunction? {
         val isULong = firstArgument.isTyped(KtNodeTypes.INTEGER_CONSTANT) && firstArgumentText.contains("u", true)
         val isInt = firstArgument.isTyped(KtNodeTypes.INTEGER_CONSTANT) && firstArgumentText.toIntOrNull() != null
 
-        return when (fqName) {
-            COMPOSE_COLOR_FQ_NAME_CTOR -> when {
+        return when (colorFuncName) {
+            COMPOSE_COLOR_NAME_CTOR -> when {
                 isULong -> ColorFunction.ULong(this)
                 isInt -> ColorFunction.Int(this)
                 else -> ColorFunction.Long(this)
             }
 
-            COMPOSE_COLOR_FQ_NAME_COPY -> ColorFunction.Copy(this)
-            COMPOSE_COLOR_FQ_NAME_COMPOSITE_OVER -> ColorFunction.CompositeOver(this)
-            COMPOSE_COLOR_FQ_NAME_CONVERT -> ColorFunction.Convert(this)
+            COMPOSE_COLOR_NAME_COPY -> ColorFunction.Copy(this)
+            COMPOSE_COLOR_NAME_COMPOSITE_OVER -> ColorFunction.CompositeOver(this)
+            COMPOSE_COLOR_NAME_CONVERT -> ColorFunction.Convert(this)
             else -> null
         }
     }
 
     if (arguments.size == 2) {
-        return when (fqName) {
-            COMPOSE_COLOR_FQ_NAME_COPY -> ColorFunction.Copy(this)
+        return when (colorFuncName) {
+            COMPOSE_COLOR_NAME_COPY -> ColorFunction.Copy(this)
             else -> null
         }
     }
 
     val isFloat = firstArgument.isTyped(KtNodeTypes.FLOAT_CONSTANT)
     if (arguments.size == 3) {
-        return when (fqName) {
-            COMPOSE_COLOR_FQ_NAME_CTOR -> if (isFloat) {
+        return when (colorFuncName) {
+            COMPOSE_COLOR_NAME_CTOR -> if (isFloat) {
                 ColorFunction.Float3(this)
             } else {
                 ColorFunction.Int3(this)
             }
 
-            COMPOSE_COLOR_FQ_NAME_COPY -> ColorFunction.Copy(this)
-            COMPOSE_COLOR_FQ_NAME_HSL -> ColorFunction.Hsl3(this)
-            COMPOSE_COLOR_FQ_NAME_HSV -> ColorFunction.Hsv3(this)
-            COMPOSE_COLOR_FQ_NAME_LERP -> ColorFunction.Lerp(this)
+            COMPOSE_COLOR_NAME_COPY -> ColorFunction.Copy(this)
+            COMPOSE_COLOR_NAME_HSL -> ColorFunction.Hsl3(this)
+            COMPOSE_COLOR_NAME_HSV -> ColorFunction.Hsv3(this)
+            COMPOSE_COLOR_NAME_LERP -> ColorFunction.Lerp(this)
             else -> null
         }
     }
@@ -126,19 +126,19 @@ internal fun KtCallExpression.createColorFunction(): ColorFunction? {
         }
 
         return when {
-            isFloat && haveSpace -> when (fqName) {
-                COMPOSE_COLOR_FQ_NAME_CTOR -> ColorFunction.Float3Space(this)
-                COMPOSE_COLOR_FQ_NAME_COPY -> ColorFunction.Copy(this)
-                COMPOSE_COLOR_FQ_NAME_HSL -> ColorFunction.Hsl3Space(this)
-                COMPOSE_COLOR_FQ_NAME_HSV -> ColorFunction.Hsv3Space(this)
+            isFloat && haveSpace -> when (colorFuncName) {
+                COMPOSE_COLOR_NAME_CTOR -> ColorFunction.Float3Space(this)
+                COMPOSE_COLOR_NAME_COPY -> ColorFunction.Copy(this)
+                COMPOSE_COLOR_NAME_HSL -> ColorFunction.Hsl3Space(this)
+                COMPOSE_COLOR_NAME_HSV -> ColorFunction.Hsv3Space(this)
                 else -> null
             }
 
-            isFloat -> when (fqName) {
-                COMPOSE_COLOR_FQ_NAME_CTOR -> ColorFunction.Float4(this)
-                COMPOSE_COLOR_FQ_NAME_COPY -> ColorFunction.Copy(this)
-                COMPOSE_COLOR_FQ_NAME_HSL -> ColorFunction.Hsl4(this)
-                COMPOSE_COLOR_FQ_NAME_HSV -> ColorFunction.Hsv4(this)
+            isFloat -> when (colorFuncName) {
+                COMPOSE_COLOR_NAME_CTOR -> ColorFunction.Float4(this)
+                COMPOSE_COLOR_NAME_COPY -> ColorFunction.Copy(this)
+                COMPOSE_COLOR_NAME_HSL -> ColorFunction.Hsl4(this)
+                COMPOSE_COLOR_NAME_HSV -> ColorFunction.Hsv4(this)
                 else -> null
             }
 
@@ -147,11 +147,11 @@ internal fun KtCallExpression.createColorFunction(): ColorFunction? {
     }
 
     if (arguments.size == 5) {
-        return when (fqName) {
-            COMPOSE_COLOR_FQ_NAME_CTOR -> ColorFunction.Float4Space(this)
-            COMPOSE_COLOR_FQ_NAME_COPY -> ColorFunction.Copy(this)
-            COMPOSE_COLOR_FQ_NAME_HSL -> ColorFunction.Hsl4Space(this)
-            COMPOSE_COLOR_FQ_NAME_HSV -> ColorFunction.Hsv4Space(this)
+        return when (colorFuncName) {
+            COMPOSE_COLOR_NAME_CTOR -> ColorFunction.Float4Space(this)
+            COMPOSE_COLOR_NAME_COPY -> ColorFunction.Copy(this)
+            COMPOSE_COLOR_NAME_HSL -> ColorFunction.Hsl4Space(this)
+            COMPOSE_COLOR_NAME_HSV -> ColorFunction.Hsv4Space(this)
             else -> null
         }
     }
@@ -214,11 +214,15 @@ private fun PsiElement.getKotlinFqOrCtorName(): FqName? {
     }
 }
 
-private fun KtCallExpression.getGetComposeColorFqName(): String? {
-    return getCallNameExpression()
+private fun KtCallExpression.getComposeColorName(): String? {
+    val fqName = getCallNameExpression()
         ?.resolveMainReference()
         ?.getKotlinFqOrCtorName()
         ?.asString()
+        ?: return null
+
+    val matchedPackage = COMPOSE_COLOR_PACKAGES.firstOrNull { fqName.startsWith("$it.") } ?: return null
+    return fqName.removePrefix("$matchedPackage.")
 }
 
 private fun List<KtValueArgument>.findByNameOrIndex(name: String, index: Int): KtValueArgument? {
@@ -286,7 +290,7 @@ private fun KtConstantExpression.getConstantValue(): Any {
 @Suppress("UNCHECKED_CAST")
 private operator fun <T : Comparable<T>> T.unaryMinus(): T {
     return when (this) {
-        is ULong -> unaryMinus() as T
+        is ULong -> (0uL - this) as T
         is Double -> unaryMinus() as T
         is Float -> unaryMinus() as T
         is Long -> unaryMinus() as T
@@ -298,7 +302,7 @@ private operator fun <T : Comparable<T>> T.unaryMinus(): T {
 @Suppress("UNCHECKED_CAST")
 private operator fun <T : Comparable<T>> T.unaryPlus(): T {
     return when (this) {
-        is ULong -> unaryMinus() as T
+        is ULong -> this
         is Double -> unaryPlus() as T
         is Float -> unaryPlus() as T
         is Long -> unaryPlus() as T

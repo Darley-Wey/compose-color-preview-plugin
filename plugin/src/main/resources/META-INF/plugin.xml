@@ -7,7 +7,9 @@
     <change-notes><![CDATA[
         <h3>New Features</h3>
         <ul>
-            <li>Added compatibility with K2 mode</li>
+            <li>IntelliJ IDEA 2026.2 / 2026.3+ and K2 mode compatibility</li>
+            <li>Supports both standard Compose (<code>androidx.compose.ui.graphics.Color</code>) and Kuikly Compose (<code>com.tencent.kuikly.compose.ui.graphics.Color</code>)</li>
+            <li>Fixed <code>StubBasedPsiElementBase.getElementType()</code> crash on IDEA 2026.3</li>
         </ul>
 
         <br><br>
@@ -20,7 +22,9 @@
 
         <p>It works with <code>androidx.compose.ui.graphics.Color</code> from
         <a href="https://developer.android.com/develop/ui/compose">Jetpack Compose</a> or
-        <a href="https://www.jetbrains.com/lp/compose-multiplatform">Compose Multiplatform</a></p>
+        <a href="https://www.jetbrains.com/lp/compose-multiplatform">Compose Multiplatform</a> and
+        <code>com.tencent.kuikly.compose.ui.graphics.Color</code> from
+        <a href="https://kuikly.tds.qq.com/Compose/overview.html">Kuikly Compose</a></p>
 
         <h3>Features</h3>
 
